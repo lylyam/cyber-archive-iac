@@ -1,0 +1,35 @@
+# Static checks only. This workflow holds no GCP credentials and never talks to
+# Google Cloud, so a pull request from anyone cannot touch the infrastructure.
+name: iac-checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      # -backend=false: no state, no credentials
+      - name: Validate
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: Security scan
+        run: |
+          pip install --quiet "checkov~=3.2"
+          checkov --directory . --framework terraform --quiet --compact

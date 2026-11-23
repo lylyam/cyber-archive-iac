@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cyber-archive-iac settings",
+  "description": "Contract of the settings files. They are read side by side, never merged, so each kind of file has its own definition and declares it with a JSON pointer in its first line: default_file (default.yaml), environment_file (environments/<environment>.yaml) and template_file (template.yaml).",
+  "definitions": {
+    "project": {
+      "description": "A GCP project this repo manages resources in. The project itself is created by the bootstrap repo.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "number"],
+      "properties": {
+        "id": {
+          "description": "Project ID.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
+        },
+        "number": {
+          "description": "Project number, quoted. Builds the members of Google-created identities.",
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "apis": {
+          "description": "APIs this repo enables in the project (google_project_service), by service name. Default []. Removing one stops managing it but never disables it.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.googleapis\\.com$"
+          }
+        }
+      }
+    },
+    "default_file": {
+      "description": "settings/default.yaml: what both environments share.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projects", "region_name", "base_name"],
+      "properties": {
+        "projects": {
+          "description": "The two projects, by role. web has no billing and serves the public website; lab is billed and holds nothing public (ADR-0001).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["web", "lab"],
+          "properties": {
+            "web": { "$ref": "#/definitions/project" },
+            "lab": { "$ref": "#/definitions/project" }
+          }
+        },
+        "region_name": {
+          "description": "Region of every regional resource.",
+          "type": "string",
+          "pattern": "^[a-z]+-[a-z]+[0-9]$"
+        },
+        "base_name": {
+          "description": "First part of every derived resource name.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "labels": {
+          "description": "Labels on every resource that takes them. Terraform adds env: prod, dev or shared. Default {}.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_-]*$" },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]*$"
+          }
+        }
+      }
+    },
+    "environment_file": {
+      "description": "settings/environments/<environment>.yaml: what belongs to one environment. The file name is the environment key.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "name_suffix"],
+      "properties": {
+        "project": {
+          "description": "Key in projects of the project the environment is served from.",
+          "type": "string",
+          "enum": ["web", "lab"]
+        },
+        "name_suffix": {
+          "description": "Appended to derived resource names. \"\" in prod.",
+          "type": "string",
+          "pattern": "^(-[a-z0-9]+)?$"
+        }
+      }
+    },
+    "template_file": {
+      "description": "settings/template.yaml: a worked example of both kinds of file. Terraform never reads it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "environment"],
+      "properties": {
+        "default": { "$ref": "#/definitions/default_file" },
+        "environment": { "$ref": "#/definitions/environment_file" }
+      }
+    }
+  }
+}

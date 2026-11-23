@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../settings.schema.json#/definitions/environment_file
+# ===================================================================
+# DEV
+# ===================================================================
+# The private lab, deployed from the dev branch to a Cloud Run service that
+# only the project owner can open (ADR-0002). Shared values live in
+# ../default.yaml.
+project: lab        # Served from the billed project, never publicly
+name_suffix: "-dev" # Appended to derived resource names

@@ -1,0 +1,40 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfvars
+*.tfvars.json
+# The provider lock file IS versioned: .terraform.lock.hcl
+
+# Backend values: copy backend.hcl.example to backend.hcl
+backend.hcl
+
+# Secrets and credentials: none belong in this repo
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials*.json
+application_default_credentials.json
+*-sa-key*.json
+secrets/
+
+# Working notes, never published
+.local/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+.claude/worktrees/

@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=./settings.schema.json#/definitions/template_file
+# ===================================================================
+# SETTINGS TEMPLATE
+# ===================================================================
+# Worked example of every accepted key. Terraform never reads this file.
+# The meaning and default of each key live in settings.schema.json.
+#
+# Two kinds of settings file, read side by side (never merged):
+#   default.yaml                    what both environments share
+#   environments/<environment>.yaml what belongs to one environment;
+#                                   the file name is the environment key
+#
+# Sections and the GCP resources each one manages:
+#   projects.<key>.id, region_name   provider configuration
+#   projects.<key>.apis              google_project_service
+#   base_name, name_suffix, labels   no resource: parts of names and labels
+#   project (environment)            no resource: where the environment is served
+
+# --- default.yaml ---------------------------------------------------
+default:
+  projects:
+    web:
+      id: example-project-web
+      number: "111111111111"
+      apis:
+        - firebasehosting.googleapis.com
+    lab:
+      id: example-project-lab
+      number: "222222222222"
+      apis:
+        - run.googleapis.com
+  region_name: us-central1
+  base_name: example
+  labels:
+    app: example
+
+# --- environments/<environment>.yaml --------------------------------
+environment:
+  project: lab
+  name_suffix: "-dev"

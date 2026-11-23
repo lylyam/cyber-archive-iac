@@ -1,0 +1,5 @@
+# Values of the partial gcs backend in versions.tf. Copy this file to
+# backend.hcl (ignored by git), fill in the state bucket and pass it to init
+# with -backend-config=backend.hcl.
+bucket = "<state-bucket-name>"
+prefix = "cyber-archive"

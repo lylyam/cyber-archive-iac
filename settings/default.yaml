@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=./settings.schema.json#/definitions/default_file
+# ===================================================================
+# PROJECTS
+# ===================================================================
+# Two projects, created by the bootstrap repo (ADR-0001). The web project has
+# no billing, so public traffic can never create a cost; the lab project is
+# billed and holds nothing public. Both environments share one state; what
+# belongs to one environment lives in environments/<environment>.yaml.
+projects:
+  web:
+    id: inesfuentes-cyber-archive-web
+    number: "815876108488"
+    apis:  # Removing one stops managing it but never disables it
+      - firebase.googleapis.com          # Firebase on the project (Spark plan)
+      - firebasehosting.googleapis.com   # The cyber-archive site and its releases
+  lab:
+    id: inesfuentes-cyber-archive-lab
+    number: "725141262163"
+    apis:
+      - artifactregistry.googleapis.com  # Images of the dev service
+      - cloudbuild.googleapis.com        # Push triggers and the GitHub connection
+      - iam.googleapis.com               # Service accounts
+      - logging.googleapis.com           # Build logs (CLOUD_LOGGING_ONLY)
+      - run.googleapis.com               # Private dev service
+      - secretmanager.googleapis.com     # GitHub token of the connection
+      - storage.googleapis.com           # Private media bucket
+region_name: us-central1  # Always Free storage region (ADR-0006)
+base_name: cyber-archive
+labels:  # On every resource that takes labels, plus env: prod, dev or shared
+  app: cyber-archive
