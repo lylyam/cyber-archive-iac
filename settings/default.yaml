@@ -60,6 +60,8 @@ project_iam_removals:
   lab:
     roles/editor:                   # Added when Compute was enabled; nothing runs as this account
       - $default_service_accounts:compute
+    roles/cloudbuild.builds.builder:  # Legacy Cloud Build account; every trigger runs as $service_accounts:build
+      - $default_service_accounts:cloud_build
 
 # ===================================================================
 # BUCKETS

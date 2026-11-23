@@ -50,7 +50,8 @@ locals {
 
   # Default identities Google creates in the lab project
   default_service_account_member_by_reference = {
-    "$default_service_accounts:compute" = "serviceAccount:${local.settings.projects.lab.number}-compute@developer.gserviceaccount.com"
+    "$default_service_accounts:compute"     = "serviceAccount:${local.settings.projects.lab.number}-compute@developer.gserviceaccount.com"
+    "$default_service_accounts:cloud_build" = "serviceAccount:${local.settings.projects.lab.number}@cloudbuild.gserviceaccount.com"
   }
 
   # Every member an IAM grant may name, keyed by its reference. Grants accept

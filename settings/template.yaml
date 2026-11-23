@@ -38,6 +38,7 @@
 #   $service_accounts:<environment>/<key>   service account of one environment
 #   $service_agents:cloud_build             Cloud Build service agent (lab project)
 #   $default_service_accounts:compute       Compute default service account (lab project)
+#   $default_service_accounts:cloud_build   Legacy Cloud Build service account (lab project)
 
 # --- default.yaml ---------------------------------------------------
 default:
