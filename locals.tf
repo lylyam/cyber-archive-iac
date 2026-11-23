@@ -43,8 +43,16 @@ locals {
     environment_key => merge(try(local.settings.labels, {}), { env = environment_key })
   }
 
+  # Service agents Google manages for an API in the lab project
+  service_agent_member_by_reference = {
+    "$service_agents:cloud_build" = "serviceAccount:service-${local.settings.projects.lab.number}@gcp-sa-cloudbuild.iam.gserviceaccount.com"
+  }
+
   # Every member an IAM grant may name, keyed by its reference. Grants accept
   # only references, never a literal member: allUsers, allAuthenticatedUsers or
   # an outside account cannot be granted anything from YAML.
-  member_by_reference = local.service_account_member_by_reference
+  member_by_reference = merge(
+    local.service_account_member_by_reference,
+    local.service_agent_member_by_reference,
+  )
 }

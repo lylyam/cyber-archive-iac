@@ -64,6 +64,17 @@ buckets:
         - $service_accounts:build
 
 # ===================================================================
+# SECRETS
+# ===================================================================
+# Containers only, named <base_name>-<key>: values are added by hand and this
+# repo never reads or writes a version.
+secrets:
+  github-token:  # cyber-archive-github-token: token of the Cloud Build GitHub connection
+    iam:
+      roles/secretmanager.secretAccessor:  # Cloud Build reads it to talk to GitHub
+        - $service_agents:cloud_build
+
+# ===================================================================
 # ARTIFACT REGISTRY
 # ===================================================================
 # Docker repositories of the lab project, keyed by repository ID.

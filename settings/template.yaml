@@ -20,6 +20,8 @@
 #   project_iam                      google_project_iam_member
 #   buckets                          google_storage_bucket,
 #                                    google_storage_bucket_iam_member (lab project)
+#   secrets                          google_secret_manager_secret (no versions),
+#                                    google_secret_manager_secret_iam_member
 #   artifact_registries              google_artifact_registry_repository,
 #                                    google_artifact_registry_repository_iam_member
 #   hosting_site (environment)       google_firebase_project,
@@ -30,6 +32,7 @@
 # Every IAM member is a reference, never a literal member:
 #   $service_accounts:<key>                 shared service account
 #   $service_accounts:<environment>/<key>   service account of one environment
+#   $service_agents:cloud_build             Cloud Build service agent (lab project)
 
 # --- default.yaml ---------------------------------------------------
 default:
@@ -61,6 +64,11 @@ default:
       iam:
         roles/storage.objectViewer:
           - $service_accounts:build
+  secrets:
+    github-token:
+      iam:
+        roles/secretmanager.secretAccessor:
+          - $service_agents:cloud_build
   artifact_registries:
     example-images:
       keep_most_recent: 2

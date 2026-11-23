@@ -31,7 +31,12 @@
       }
     },
     "member_reference": {
-      "description": "A managed service account, by reference: $service_accounts:<key> (shared) or $service_accounts:<environment>/<key>. Literal members (allUsers, emails) are refused on purpose.",
+      "description": "A managed identity, by reference: $service_accounts:<key> (shared), $service_accounts:<environment>/<key>, or $service_agents:<api> (Google service agent of the lab project: cloud_build). Literal members (allUsers, emails) are refused on purpose.",
+      "type": "string",
+      "pattern": "^(\\$service_accounts:([a-z0-9-]+/)?[a-z0-9-]+|\\$service_agents:[a-z_]+)$"
+    },
+    "service_account_reference": {
+      "description": "A managed service account, by reference: $service_accounts:<key> or $service_accounts:<environment>/<key>.",
       "type": "string",
       "pattern": "^\\$service_accounts:([a-z0-9-]+/)?[a-z0-9-]+$"
     },
@@ -130,6 +135,18 @@
             }
           }
         },
+        "secrets": {
+          "description": "Secret containers of the lab project, named <base_name>-<key>, replicated in region_name. Values are added by hand, never by this repo. Default {}.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "iam": { "$ref": "#/definitions/iam" }
+            }
+          }
+        },
         "artifact_registries": {
           "description": "Docker repositories of the lab project in region_name, keyed by repository ID. Vulnerability scanning disabled. Default {}.",
           "type": "object",
@@ -185,7 +202,7 @@
                 "description": "First image deployed. The pipeline deploys every later one and Terraform ignores the change.",
                 "type": "string"
               },
-              "service_account": { "$ref": "#/definitions/member_reference" },
+              "service_account": { "$ref": "#/definitions/service_account_reference" },
               "memory": {
                 "description": "Memory limit, e.g. 256Mi.",
                 "type": "string",
