@@ -34,6 +34,7 @@ locals {
 }
 
 resource "google_artifact_registry_repository" "docker" {
+  #checkov:skip=CKV_GCP_84:A KMS key is billed monthly; Google-managed encryption covers images of a public site
   for_each = try(local.settings.artifact_registries, {})
 
   project       = local.settings.projects.lab.id
