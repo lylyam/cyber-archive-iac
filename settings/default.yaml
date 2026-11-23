@@ -28,3 +28,10 @@ region_name: us-central1  # Always Free storage region (ADR-0006)
 base_name: cyber-archive
 labels:  # On every resource that takes labels, plus env: prod, dev or shared
   app: cyber-archive
+
+# ===================================================================
+# BUCKETS
+# ===================================================================
+# Private buckets of the lab project, keyed by their global name (ADR-0003).
+buckets:
+  inesfuentes-cyber-archive-media: {}  # gallery/ and audio/, copied into each build

@@ -15,6 +15,7 @@
 #   projects.<key>.apis              google_project_service
 #   base_name, name_suffix, labels   no resource: parts of names and labels
 #   project (environment)            no resource: where the environment is served
+#   buckets                          google_storage_bucket (lab project)
 
 # --- default.yaml ---------------------------------------------------
 default:
@@ -33,6 +34,8 @@ default:
   base_name: example
   labels:
     app: example
+  buckets:
+    example-media: {}
 
 # --- environments/<environment>.yaml --------------------------------
 environment:

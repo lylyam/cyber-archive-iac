@@ -64,6 +64,18 @@
             "type": "string",
             "pattern": "^[a-z0-9_-]*$"
           }
+        },
+        "buckets": {
+          "description": "Private buckets of the lab project, keyed by their global name. Standard class, region_name, uniform access and public access prevention enforced. Default {}.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$"
+          },
+          "additionalProperties": {
+            "description": "No keys yet: every setting has a fixed value.",
+            "type": "object",
+            "additionalProperties": false
+          }
         }
       }
     },
