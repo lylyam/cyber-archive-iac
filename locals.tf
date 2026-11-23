@@ -42,4 +42,9 @@ locals {
     for environment_key, environment in local.environments :
     environment_key => merge(try(local.settings.labels, {}), { env = environment_key })
   }
+
+  # Every member an IAM grant may name, keyed by its reference. Grants accept
+  # only references, never a literal member: allUsers, allAuthenticatedUsers or
+  # an outside account cannot be granted anything from YAML.
+  member_by_reference = local.service_account_member_by_reference
 }

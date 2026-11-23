@@ -30,6 +30,47 @@
         }
       }
     },
+    "member_reference": {
+      "description": "A managed service account, by reference: $service_accounts:<key> (shared) or $service_accounts:<environment>/<key>. Literal members (allUsers, emails) are refused on purpose.",
+      "type": "string",
+      "pattern": "^\\$service_accounts:([a-z0-9-]+/)?[a-z0-9-]+$"
+    },
+    "iam": {
+      "description": "Roles granted on the resource, role => members. Each member is added on its own (google_*_iam_member). Default {}.",
+      "type": "object",
+      "propertyNames": { "pattern": "^roles/[A-Za-z0-9.]+$" },
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "minItems": 1,
+        "items": { "$ref": "#/definitions/member_reference" }
+      }
+    },
+    "service_accounts": {
+      "description": "Service accounts in the lab project, keyed by their reference key. Shared ones are named <base_name>-<key>; per environment <base_name>-<key><name_suffix>. Default {}.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "description": "Default: the account ID.",
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "description": "Default: none.",
+            "type": "string",
+            "maxLength": 256
+          },
+          "iam": {
+            "$ref": "#/definitions/iam",
+            "description": "Roles granted ON this account (who may act as it)."
+          }
+        }
+      }
+    },
     "default_file": {
       "description": "settings/default.yaml: what both environments share.",
       "type": "object",
@@ -65,6 +106,16 @@
             "pattern": "^[a-z0-9_-]*$"
           }
         },
+        "service_accounts": { "$ref": "#/definitions/service_accounts" },
+        "project_iam": {
+          "description": "Roles granted on each project, by project key. Default {}.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "web": { "$ref": "#/definitions/iam" },
+            "lab": { "$ref": "#/definitions/iam" }
+          }
+        },
         "buckets": {
           "description": "Private buckets of the lab project, keyed by their global name. Standard class, region_name, uniform access and public access prevention enforced. Default {}.",
           "type": "object",
@@ -72,9 +123,29 @@
             "pattern": "^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$"
           },
           "additionalProperties": {
-            "description": "No keys yet: every setting has a fixed value.",
             "type": "object",
-            "additionalProperties": false
+            "additionalProperties": false,
+            "properties": {
+              "iam": { "$ref": "#/definitions/iam" }
+            }
+          }
+        },
+        "artifact_registries": {
+          "description": "Docker repositories of the lab project in region_name, keyed by repository ID. Vulnerability scanning disabled. Default {}.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["keep_most_recent"],
+            "properties": {
+              "keep_most_recent": {
+                "description": "Image versions kept; every other version is deleted by the cleanup policies.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "iam": { "$ref": "#/definitions/iam" }
+            }
           }
         }
       }
@@ -99,6 +170,35 @@
           "description": "Firebase Hosting site ID in the web project, global: served at <id>.web.app. Optional: an environment without it is not on Firebase Hosting.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]{4,28}[a-z0-9]$"
+        },
+        "service_accounts": { "$ref": "#/definitions/service_accounts" },
+        "services": {
+          "description": "Private Cloud Run services in the lab project, named <base_name>-<key><name_suffix>. No invoker role can be granted from here. Default {}.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["image", "service_account", "memory", "max_instances"],
+            "properties": {
+              "image": {
+                "description": "First image deployed. The pipeline deploys every later one and Terraform ignores the change.",
+                "type": "string"
+              },
+              "service_account": { "$ref": "#/definitions/member_reference" },
+              "memory": {
+                "description": "Memory limit, e.g. 256Mi.",
+                "type": "string",
+                "pattern": "^[0-9]+(Mi|Gi)$"
+              },
+              "max_instances": {
+                "description": "Upper bound of instances; the lower bound is always 0.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "iam": { "$ref": "#/definitions/iam" }
+            }
+          }
         }
       }
     },

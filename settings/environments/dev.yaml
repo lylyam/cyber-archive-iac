@@ -7,3 +7,29 @@
 # ../default.yaml.
 project: lab        # Served from the billed project, never publicly
 name_suffix: "-dev" # Appended to derived resource names
+
+# ===================================================================
+# SERVICE ACCOUNTS
+# ===================================================================
+# Named <base_name>-<key><name_suffix>, in the lab project.
+service_accounts:
+  app:  # cyber-archive-app-dev: identity of the dev service
+    display_name: Cyber-Archive app runtime (dev)
+    description: Runtime identity of cyber-archive-app-dev. Holds no roles, nginx calls no Google API.
+    iam:
+      roles/iam.serviceAccountUser:  # The build deploys revisions that run as this account
+        - $service_accounts:build
+
+# ===================================================================
+# CLOUD RUN SERVICES
+# ===================================================================
+# Named <base_name>-<key><name_suffix>. Private: no invoker role, ever.
+services:
+  app:  # cyber-archive-app-dev
+    image: us-docker.pkg.dev/cloudrun/container/hello  # Google's sample until the first deploy
+    service_account: $service_accounts:dev/app
+    memory: 256Mi
+    max_instances: 1
+    iam:
+      roles/run.developer:  # Deploys new revisions of this service only
+        - $service_accounts:build

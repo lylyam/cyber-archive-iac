@@ -15,9 +15,21 @@
 #   projects.<key>.apis              google_project_service
 #   base_name, name_suffix, labels   no resource: parts of names and labels
 #   project (environment)            no resource: where the environment is served
-#   buckets                          google_storage_bucket (lab project)
+#   service_accounts                 google_service_account,
+#                                    google_service_account_iam_member (lab project)
+#   project_iam                      google_project_iam_member
+#   buckets                          google_storage_bucket,
+#                                    google_storage_bucket_iam_member (lab project)
+#   artifact_registries              google_artifact_registry_repository,
+#                                    google_artifact_registry_repository_iam_member
 #   hosting_site (environment)       google_firebase_project,
 #                                    google_firebase_hosting_site (web project)
+#   services (environment)           google_cloud_run_v2_service,
+#                                    google_cloud_run_v2_service_iam_member
+#
+# Every IAM member is a reference, never a literal member:
+#   $service_accounts:<key>                 shared service account
+#   $service_accounts:<environment>/<key>   service account of one environment
 
 # --- default.yaml ---------------------------------------------------
 default:
@@ -36,11 +48,43 @@ default:
   base_name: example
   labels:
     app: example
+  service_accounts:
+    build:
+      display_name: Example build
+      description: Runs the build triggers.
+  project_iam:
+    lab:
+      roles/logging.logWriter:
+        - $service_accounts:build
   buckets:
-    example-media: {}
+    example-media:
+      iam:
+        roles/storage.objectViewer:
+          - $service_accounts:build
+  artifact_registries:
+    example-images:
+      keep_most_recent: 2
+      iam:
+        roles/artifactregistry.writer:
+          - $service_accounts:build
 
 # --- environments/<environment>.yaml --------------------------------
 environment:
-  project: web
-  name_suffix: ""
+  project: lab
+  name_suffix: "-dev"
   hosting_site: example-site
+  service_accounts:
+    app:
+      display_name: Example runtime (dev)
+      iam:
+        roles/iam.serviceAccountUser:
+          - $service_accounts:build
+  services:
+    app:
+      image: us-docker.pkg.dev/cloudrun/container/hello
+      service_account: $service_accounts:dev/app
+      memory: 256Mi
+      max_instances: 1
+      iam:
+        roles/run.developer:
+          - $service_accounts:build

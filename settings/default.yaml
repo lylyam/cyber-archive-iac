@@ -30,8 +30,46 @@ labels:  # On every resource that takes labels, plus env: prod, dev or shared
   app: cyber-archive
 
 # ===================================================================
+# SERVICE ACCOUNTS
+# ===================================================================
+# Shared by both environments, named <base_name>-<key>, in the lab project.
+# The ones of a single environment live in its own file.
+service_accounts:
+  build:  # Runs every Cloud Build trigger (prod and dev)
+    display_name: Cyber-Archive build
+    description: Runs the Cloud Build triggers. Publishes the website and deploys the dev service, nothing else.
+
+# ===================================================================
+# PROJECT IAM
+# ===================================================================
+# Roles granted on each project, role => members. Only references: a literal
+# member is refused. Not listed on purpose: roles/owner (bootstrap repo) and
+# Google service agents.
+project_iam:
+  lab:
+    roles/logging.logWriter:        # Build logs go to Cloud Logging (CLOUD_LOGGING_ONLY)
+      - $service_accounts:build
+  web:
+    roles/firebasehosting.admin:    # Publishes releases of the Hosting sites; nothing else in the web project
+      - $service_accounts:build
+
+# ===================================================================
 # BUCKETS
 # ===================================================================
 # Private buckets of the lab project, keyed by their global name (ADR-0003).
 buckets:
-  inesfuentes-cyber-archive-media: {}  # gallery/ and audio/, copied into each build
+  inesfuentes-cyber-archive-media:  # gallery/ and audio/, copied into each build
+    iam:
+      roles/storage.objectViewer:   # Lists and reads the media, never writes
+        - $service_accounts:build
+
+# ===================================================================
+# ARTIFACT REGISTRY
+# ===================================================================
+# Docker repositories of the lab project, keyed by repository ID.
+artifact_registries:
+  cyber-archive-images:
+    keep_most_recent: 2             # The running image and the one before it
+    iam:
+      roles/artifactregistry.writer:  # Pushes the images it builds
+        - $service_accounts:build
