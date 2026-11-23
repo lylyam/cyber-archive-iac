@@ -18,6 +18,7 @@
 #   service_accounts                 google_service_account,
 #                                    google_service_account_iam_member (lab project)
 #   project_iam                      google_project_iam_member
+#   project_iam_removals             google_project_iam_member_remove (lab project)
 #   buckets                          google_storage_bucket,
 #                                    google_storage_bucket_iam_member (lab project)
 #   secrets                          google_secret_manager_secret (no versions),
@@ -36,6 +37,7 @@
 #   $service_accounts:<key>                 shared service account
 #   $service_accounts:<environment>/<key>   service account of one environment
 #   $service_agents:cloud_build             Cloud Build service agent (lab project)
+#   $default_service_accounts:compute       Compute default service account (lab project)
 
 # --- default.yaml ---------------------------------------------------
 default:
@@ -62,6 +64,10 @@ default:
     lab:
       roles/logging.logWriter:
         - $service_accounts:build
+  project_iam_removals:
+    lab:
+      roles/editor:
+        - $default_service_accounts:compute
   buckets:
     example-media:
       iam:

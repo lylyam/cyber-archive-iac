@@ -48,11 +48,17 @@ locals {
     "$service_agents:cloud_build" = "serviceAccount:service-${local.settings.projects.lab.number}@gcp-sa-cloudbuild.iam.gserviceaccount.com"
   }
 
+  # Default identities Google creates in the lab project
+  default_service_account_member_by_reference = {
+    "$default_service_accounts:compute" = "serviceAccount:${local.settings.projects.lab.number}-compute@developer.gserviceaccount.com"
+  }
+
   # Every member an IAM grant may name, keyed by its reference. Grants accept
   # only references, never a literal member: allUsers, allAuthenticatedUsers or
   # an outside account cannot be granted anything from YAML.
   member_by_reference = merge(
     local.service_account_member_by_reference,
     local.service_agent_member_by_reference,
+    local.default_service_account_member_by_reference,
   )
 }

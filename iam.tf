@@ -33,6 +33,32 @@ locals {
   ]...)
 }
 
+# Grants Google adds on its own that this repo takes away, from YAML. Only the
+# lab project: the web project has no Compute API, so no such grant exists.
+#
+# YAML structure (settings/default.yaml):
+#   project_iam_removals:                # Default {}
+#     lab:
+#       <role>: ["$default_service_accounts:<key>"]
+locals {
+  # One removal per role and member, keyed <role>/<reference>
+  lab_project_iam_removals = merge([
+    for role, members in try(local.settings.project_iam_removals.lab, {}) : {
+      for member in members :
+      "${role}/${member}" => { role = role, member = local.member_by_reference[member] }
+    }
+  ]...)
+}
+
+# Removes the grant if present; destroying this resource never adds it back
+resource "google_project_iam_member_remove" "lab" {
+  for_each = local.lab_project_iam_removals
+
+  project = local.settings.projects.lab.id
+  role    = each.value.role
+  member  = each.value.member
+}
+
 # One resource per project because each one goes through its own provider
 resource "google_project_iam_member" "lab" {
   for_each = { for grant_key, grant in local.project_iam_members : grant_key => grant if grant.project_key == "lab" }

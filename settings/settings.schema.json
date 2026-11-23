@@ -33,7 +33,7 @@
     "member_reference": {
       "description": "A managed identity, by reference: $service_accounts:<key> (shared), $service_accounts:<environment>/<key>, or $service_agents:<api> (Google service agent of the lab project: cloud_build). Literal members (allUsers, emails) are refused on purpose.",
       "type": "string",
-      "pattern": "^(\\$service_accounts:([a-z0-9-]+/)?[a-z0-9-]+|\\$service_agents:[a-z_]+)$"
+      "pattern": "^(\\$service_accounts:([a-z0-9-]+/)?[a-z0-9-]+|\\$service_agents:[a-z_]+|\\$default_service_accounts:[a-z_]+)$"
     },
     "service_account_reference": {
       "description": "A managed service account, by reference: $service_accounts:<key> or $service_accounts:<environment>/<key>.",
@@ -118,6 +118,14 @@
           "additionalProperties": false,
           "properties": {
             "web": { "$ref": "#/definitions/iam" },
+            "lab": { "$ref": "#/definitions/iam" }
+          }
+        },
+        "project_iam_removals": {
+          "description": "Grants Google adds on its own that this repo removes (google_project_iam_member_remove). Lab project only. Default {}.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
             "lab": { "$ref": "#/definitions/iam" }
           }
         },

@@ -55,6 +55,12 @@ project_iam:
     roles/firebasehosting.admin:    # Publishes releases of the Hosting sites; nothing else in the web project
       - $service_accounts:build
 
+# Grants Google adds on its own and this repo takes away.
+project_iam_removals:
+  lab:
+    roles/editor:                   # Added when Compute was enabled; nothing runs as this account
+      - $default_service_accounts:compute
+
 # ===================================================================
 # BUCKETS
 # ===================================================================
