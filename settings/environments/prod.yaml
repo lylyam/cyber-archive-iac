@@ -7,3 +7,16 @@
 project: web      # Served from the project without billing
 name_suffix: ""   # Appended to derived resource names: prod has none
 hosting_site: cyber-archive  # Served at cyber-archive.web.app
+
+# ===================================================================
+# CLOUD BUILD TRIGGERS
+# ===================================================================
+# Named <base_name>-<key><name_suffix>. Push only: each push to the branch
+# builds and publishes with the trigger's service account.
+build_triggers:
+  app:  # cyber-archive-app
+    repository: $github_repositories:lylyam/cyber-archive
+    branch: "^main$"
+    build_file: cloudbuild.yaml       # Static build published to Firebase Hosting
+    ignored_files: ["README.md", "docs/**"]
+    service_account: $service_accounts:build

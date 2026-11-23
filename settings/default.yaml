@@ -75,6 +75,19 @@ secrets:
         - $service_agents:cloud_build
 
 # ===================================================================
+# CLOUD BUILD: GITHUB CONNECTION
+# ===================================================================
+# GitHub connections (Cloud Build 2nd gen) and the repositories linked through
+# them, keyed by connection ID. The GitHub App is installed only on the
+# repositories listed here.
+github_connections:
+  lylyam:                                   # Named after the GitHub account that authorized it
+    app_installation_id: 148077191          # Cloud Build GitHub App installation (not a secret)
+    oauth_token_secret: $secrets:github-token
+    repositories:
+      cyber-archive: https://github.com/lylyam/Cyber-Archive.git
+
+# ===================================================================
 # ARTIFACT REGISTRY
 # ===================================================================
 # Docker repositories of the lab project, keyed by repository ID.

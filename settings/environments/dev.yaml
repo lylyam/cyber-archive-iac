@@ -33,3 +33,15 @@ services:
     iam:
       roles/run.developer:  # Deploys new revisions of this service only
         - $service_accounts:build
+
+# ===================================================================
+# CLOUD BUILD TRIGGERS
+# ===================================================================
+# Named <base_name>-<key><name_suffix>. Push only.
+build_triggers:
+  app:  # cyber-archive-app-dev
+    repository: $github_repositories:lylyam/cyber-archive
+    branch: "^dev$"
+    build_file: cloudbuild-dev.yaml   # Container image deployed to the dev service
+    ignored_files: ["README.md", "docs/**"]
+    service_account: $service_accounts:build

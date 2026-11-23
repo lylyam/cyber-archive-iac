@@ -42,6 +42,12 @@ locals {
     "$service_accounts:${account_key}" => account.member
   }
 
+  # Resource ID of each managed account, keyed by its reference
+  service_account_id_by_reference = {
+    for account_key, account in google_service_account.workload :
+    "$service_accounts:${account_key}" => account.id
+  }
+
   # Roles granted on each account, one entry per account and role
   _service_account_role_grants = flatten([
     for account_key, account in local.service_accounts : [

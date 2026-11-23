@@ -147,6 +147,37 @@
             }
           }
         },
+        "github_connections": {
+          "description": "Cloud Build GitHub connections (2nd gen) in the lab project, keyed by connection ID. Default {}.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["app_installation_id", "oauth_token_secret", "repositories"],
+            "properties": {
+              "app_installation_id": {
+                "description": "Installation ID of the Cloud Build GitHub App. Not a secret.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "oauth_token_secret": {
+                "description": "Secret holding the GitHub token, by reference: $secrets:<key>. Its latest version is used.",
+                "type": "string",
+                "pattern": "^\\$secrets:[a-z][a-z0-9-]*$"
+              },
+              "repositories": {
+                "description": "Repositories linked through the connection: repository ID => remote URI. Referenced as $github_repositories:<connection>/<repository>.",
+                "type": "object",
+                "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+\\.git$"
+                }
+              }
+            }
+          }
+        },
         "artifact_registries": {
           "description": "Docker repositories of the lab project in region_name, keyed by repository ID. Vulnerability scanning disabled. Default {}.",
           "type": "object",
@@ -189,6 +220,38 @@
           "pattern": "^[a-z0-9][a-z0-9-]{4,28}[a-z0-9]$"
         },
         "service_accounts": { "$ref": "#/definitions/service_accounts" },
+        "build_triggers": {
+          "description": "Cloud Build push triggers in the lab project, named <base_name>-<key><name_suffix>. Push only: pull request triggers cannot be declared (ADR-0007). Default {}.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["repository", "branch", "build_file", "service_account"],
+            "properties": {
+              "repository": {
+                "description": "Linked repository, by reference: $github_repositories:<connection>/<repository>.",
+                "type": "string",
+                "pattern": "^\\$github_repositories:[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+              },
+              "branch": {
+                "description": "Regex of the branch whose pushes start a build, anchored: ^main$.",
+                "type": "string",
+                "pattern": "^\\^.+\\$$"
+              },
+              "build_file": {
+                "description": "Path of the Cloud Build file in the repository.",
+                "type": "string"
+              },
+              "ignored_files": {
+                "description": "Globs: a push that only changes these files starts no build. Default [].",
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "service_account": { "$ref": "#/definitions/service_account_reference" }
+            }
+          }
+        },
         "services": {
           "description": "Private Cloud Run services in the lab project, named <base_name>-<key><name_suffix>. No invoker role can be granted from here. Default {}.",
           "type": "object",

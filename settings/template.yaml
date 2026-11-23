@@ -28,6 +28,9 @@
 #                                    google_firebase_hosting_site (web project)
 #   services (environment)           google_cloud_run_v2_service,
 #                                    google_cloud_run_v2_service_iam_member
+#   github_connections               google_cloudbuildv2_connection,
+#                                    google_cloudbuildv2_repository
+#   build_triggers (environment)     google_cloudbuild_trigger (push only)
 #
 # Every IAM member is a reference, never a literal member:
 #   $service_accounts:<key>                 shared service account
@@ -69,6 +72,12 @@ default:
       iam:
         roles/secretmanager.secretAccessor:
           - $service_agents:cloud_build
+  github_connections:
+    example-account:
+      app_installation_id: 12345678
+      oauth_token_secret: $secrets:github-token
+      repositories:
+        example-app: https://github.com/example-account/example-app.git
   artifact_registries:
     example-images:
       keep_most_recent: 2
@@ -96,3 +105,10 @@ environment:
       iam:
         roles/run.developer:
           - $service_accounts:build
+  build_triggers:
+    app:
+      repository: $github_repositories:example-account/example-app
+      branch: "^dev$"
+      build_file: cloudbuild-dev.yaml
+      ignored_files: ["README.md"]
+      service_account: $service_accounts:build
