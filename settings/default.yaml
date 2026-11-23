@@ -19,6 +19,8 @@ projects:
     apis:
       - artifactregistry.googleapis.com  # Images of the dev service
       - cloudbuild.googleapis.com        # Push triggers and the GitHub connection
+      - firebase.googleapis.com          # Quota of the build account's Firebase calls: a
+      - firebasehosting.googleapis.com   #   service account is billed quota in its own project
       - iam.googleapis.com               # Service accounts
       - logging.googleapis.com           # Build logs (CLOUD_LOGGING_ONLY)
       - run.googleapis.com               # Private dev service
