@@ -94,6 +94,11 @@
           "description": "Appended to derived resource names. \"\" in prod.",
           "type": "string",
           "pattern": "^(-[a-z0-9]+)?$"
+        },
+        "hosting_site": {
+          "description": "Firebase Hosting site ID in the web project, global: served at <id>.web.app. Optional: an environment without it is not on Firebase Hosting.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{4,28}[a-z0-9]$"
         }
       }
     },

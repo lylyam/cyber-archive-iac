@@ -24,3 +24,13 @@ provider "google" {
   user_project_override = true
   billing_project       = local.settings.projects.web.id
 }
+
+# The web project again, for the Firebase resources that are beta only
+provider "google-beta" {
+  alias = "web"
+
+  project               = local.settings.projects.web.id
+  region                = local.settings.region_name
+  user_project_override = true
+  billing_project       = local.settings.projects.web.id
+}

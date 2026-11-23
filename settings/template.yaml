@@ -16,6 +16,8 @@
 #   base_name, name_suffix, labels   no resource: parts of names and labels
 #   project (environment)            no resource: where the environment is served
 #   buckets                          google_storage_bucket (lab project)
+#   hosting_site (environment)       google_firebase_project,
+#                                    google_firebase_hosting_site (web project)
 
 # --- default.yaml ---------------------------------------------------
 default:
@@ -39,5 +41,6 @@ default:
 
 # --- environments/<environment>.yaml --------------------------------
 environment:
-  project: lab
-  name_suffix: "-dev"
+  project: web
+  name_suffix: ""
+  hosting_site: example-site

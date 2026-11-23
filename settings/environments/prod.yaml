@@ -6,3 +6,4 @@
 # web project. Shared values live in ../default.yaml.
 project: web      # Served from the project without billing
 name_suffix: ""   # Appended to derived resource names: prod has none
+hosting_site: cyber-archive  # Served at cyber-archive.web.app
